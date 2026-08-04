@@ -41,7 +41,7 @@ export function buildV2Payload(form) {
   }
 }
 
-// Visual Chart matching your exact configuration
+// Visual Chart API
 export async function fetchVedicVisualChart(basePayload, chartStyle = 'north_indian') {
   const visualPayload = {
     ...basePayload,
@@ -79,5 +79,24 @@ export async function fetchVedicCalculate(basePayload) {
   }
 
   const res = await apiClient.post('/calculate', calcPayload)
+  return res.data
+}
+
+// Vedic Dasha API
+export async function fetchVedicDasha(basePayload, levels = 3, referenceDate = null) {
+  const refDate = referenceDate || new Date().toISOString().split('T')[0]
+  const dashaPayload = {
+    ...basePayload,
+    levels,
+    reference_date: refDate,
+  }
+
+  const res = await apiClient.post('/dasha', dashaPayload)
+  return res.data
+}
+
+// Vedic Strength API
+export async function fetchVedicStrength(basePayload) {
+  const res = await apiClient.post('/strength', basePayload)
   return res.data
 }

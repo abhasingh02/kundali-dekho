@@ -87,14 +87,158 @@
           </q-tab-panel>
 
           <!-- Dasha Tab -->
-          <q-tab-panel name="dasha">
-            <pre
-              v-if="astroStore.dashaData"
-              class="bg-grey-2 q-pa-sm rounded-borders text-caption"
-              style="overflow-x: auto"
-            >
-              {{ JSON.stringify(astroStore.dashaData, null, 2) }}
-            </pre>
+          <q-tab-panel name="dasha" class="q-pa-none">
+            <div v-if="astroStore.dashaData" class="q-pa-md q-gutter-y-md">
+              <!-- Overview: Moon Nakshatra & Birth Balance -->
+              <div class="row q-col-gutter-sm">
+                <div class="col-12 col-sm-6" v-if="astroStore.dashaData.moon_nakshatra">
+                  <q-card flat bordered class="bg-grey-1">
+                    <q-card-section class="q-pa-sm">
+                      <div class="text-caption text-grey-7">MOON NAKSHATRA</div>
+                      <div class="text-subtitle1 text-bold text-primary">
+                        {{ astroStore.dashaData.moon_nakshatra.name }}
+                        <q-badge color="primary" outline class="q-ml-xs">
+                          Pada {{ astroStore.dashaData.moon_nakshatra.pada }}
+                        </q-badge>
+                      </div>
+                      <div class="text-caption text-grey-9">
+                        Lord: <strong>{{ astroStore.dashaData.moon_nakshatra.lord }}</strong>
+                      </div>
+                    </q-card-section>
+                  </q-card>
+                </div>
+
+                <div class="col-12 col-sm-6" v-if="astroStore.dashaData.birth_balance">
+                  <q-card flat bordered class="bg-grey-1">
+                    <q-card-section class="q-pa-sm">
+                      <div class="text-caption text-grey-7">BIRTH BALANCE</div>
+                      <div class="text-subtitle1 text-bold text-secondary">
+                        {{ astroStore.dashaData.birth_balance.lord }}
+                      </div>
+                      <div class="text-caption text-grey-9">
+                        Remaining:
+                        {{ astroStore.dashaData.birth_balance.remaining_years?.toFixed(2) }} yrs
+                      </div>
+                    </q-card-section>
+                  </q-card>
+                </div>
+              </div>
+
+              <!-- Active Periods -->
+              <q-card flat bordered v-if="astroStore.dashaData.active_periods?.length">
+                <q-card-section class="q-pa-sm bg-grey-2">
+                  <div class="text-subtitle2 text-bold text-primary">Active Dasha Periods</div>
+                </q-card-section>
+                <q-separator />
+                <q-list separator dense>
+                  <q-item
+                    v-for="(period, idx) in astroStore.dashaData.active_periods"
+                    :key="idx"
+                    class="q-py-sm"
+                  >
+                    <q-item-section>
+                      <div class="row items-center justify-between">
+                        <span class="text-weight-bold">
+                          {{ period.level }}: <span class="text-primary">{{ period.lord }}</span>
+                        </span>
+                        <q-badge v-if="period.remaining_days" color="primary" outline>
+                          {{ period.remaining_days }} days left
+                        </q-badge>
+                      </div>
+                      <div class="text-caption text-grey-7 q-mt-xs">
+                        {{ period.start }} to {{ period.end }}
+                        <template v-if="period.duration_years">
+                          ({{ period.duration_years }} yrs)
+                        </template>
+                      </div>
+                      <q-linear-progress
+                        v-if="period.progress_fraction !== undefined"
+                        :value="period.progress_fraction"
+                        color="primary"
+                        track-color="grey-3"
+                        class="q-mt-xs rounded-borders"
+                        style="height: 6px"
+                      />
+                    </q-item-section>
+                  </q-item>
+                </q-list>
+              </q-card>
+
+              <!-- Timeline Hierarchy -->
+              <q-card flat bordered v-if="astroStore.dashaData.timeline?.length">
+                <q-card-section class="q-pa-sm bg-grey-2">
+                  <div class="text-subtitle2 text-bold text-primary">Dasha Timeline</div>
+                </q-card-section>
+                <q-separator />
+
+                <q-list separator class="rounded-borders">
+                  <q-expansion-item
+                    v-for="maha in astroStore.dashaData.timeline"
+                    :key="maha.lord + maha.start"
+                    expand-separator
+                    dense
+                    dense-toggle
+                  >
+                    <template v-slot:header>
+                      <q-item-section>
+                        <q-item-label class="text-weight-bold">
+                          Mahadasha: {{ maha.lord }}
+                        </q-item-label>
+                        <q-item-label caption>
+                          {{ maha.start }} — {{ maha.end }} ({{ maha.duration_years }} yrs)
+                        </q-item-label>
+                      </q-item-section>
+                    </template>
+
+                    <q-card class="bg-grey-1">
+                      <q-card-section class="q-pa-xs">
+                        <q-list dense separator class="q-pl-sm">
+                          <q-expansion-item
+                            v-for="antar in maha.sub_periods"
+                            :key="antar.lord + antar.start"
+                            expand-separator
+                            dense
+                            dense-toggle
+                          >
+                            <template v-slot:header>
+                              <q-item-section>
+                                <q-item-label class="text-weight-medium">
+                                  Antardasha: {{ antar.lord }}
+                                </q-item-label>
+                                <q-item-label caption>
+                                  {{ antar.start }} — {{ antar.end }}
+                                </q-item-label>
+                              </q-item-section>
+                            </template>
+
+                            <q-card class="bg-grey-2">
+                              <q-card-section class="q-pa-xs">
+                                <q-list dense separator class="q-pl-md">
+                                  <q-item
+                                    v-for="prat in antar.sub_periods"
+                                    :key="prat.lord + prat.start"
+                                    class="q-py-xs"
+                                  >
+                                    <q-item-section>
+                                      <q-item-label caption class="text-weight-bold text-grey-9">
+                                        Pratyantardasha: {{ prat.lord }}
+                                      </q-item-label>
+                                      <q-item-label caption class="text-grey-7">
+                                        {{ prat.start }} — {{ prat.end }}
+                                      </q-item-label>
+                                    </q-item-section>
+                                  </q-item>
+                                </q-list>
+                              </q-card-section>
+                            </q-card>
+                          </q-expansion-item>
+                        </q-list>
+                      </q-card-section>
+                    </q-card>
+                  </q-expansion-item>
+                </q-list>
+              </q-card>
+            </div>
             <div v-else class="text-grey-6 text-center q-pa-md">Dasha data unavailable</div>
           </q-tab-panel>
         </q-tab-panels>
