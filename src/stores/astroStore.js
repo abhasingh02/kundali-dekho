@@ -1,5 +1,11 @@
 import { defineStore } from 'pinia'
-import { buildV2Payload, fetchVedicVisualChart, fetchVedicCalculate } from 'src/services/astroApi'
+import {
+  buildV2Payload,
+  fetchVedicVisualChart,
+  fetchVedicCalculate,
+  fetchVedicDasha,
+  fetchVedicStrength,
+} from 'src/services/astroApi'
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -19,6 +25,8 @@ export const useAstroStore = defineStore('astro', {
     },
     svgChart: null,
     calculations: null,
+    dashaData: null,
+    strengthData: null,
     loading: false,
     error: null,
     cooldownUntil: parseInt(localStorage.getItem('astro_cooldown_until') || '0', 10),
@@ -40,7 +48,6 @@ export const useAstroStore = defineStore('astro', {
   },
 
   actions: {
-    // Action required by BirthDetailsPage.vue onSubmit
     setBirthDetails(details) {
       this.userBirthDetails = { ...details }
       localStorage.setItem('user_birth_details', JSON.stringify(details))
@@ -63,11 +70,18 @@ export const useAstroStore = defineStore('astro', {
 
         // 1. Fetch Visual SVG Chart
         this.svgChart = await fetchVedicVisualChart(payload, this.userBirthDetails.chartStyle)
-
-        await delay(500)
+        await delay(300)
 
         // 2. Fetch Calculations
         this.calculations = await fetchVedicCalculate(payload)
+        await delay(300)
+
+        // 3. Fetch Dasha Details
+        this.dashaData = await fetchVedicDasha(payload, 3)
+        await delay(300)
+
+        // 4. Fetch Planetary Strength Details
+        this.strengthData = await fetchVedicStrength(payload)
       } catch (err) {
         if (err.response?.status === 422) {
           const details = err.response.data?.detail
