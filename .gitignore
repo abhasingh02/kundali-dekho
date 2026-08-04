@@ -31,3 +31,58 @@ yarn-error.log*
 
 # local .env files
 .env.local*
+
+# ==========================================
+# Environment Variables & Secrets (CRITICAL)
+# ==========================================
+.env
+.env.local
+.env.*.local
+*.env
+
+# ==========================================
+# Dependencies
+# ==========================================
+/node_modules
+/.pnpm-store
+
+# ==========================================
+# Quasar & Vite Build Outputs
+# ==========================================
+/dist
+/.quasar
+/src-capacitor/www
+
+# ==========================================
+# Capacitor / Mobile Native Builds
+# ==========================================
+# Android
+/src-capacitor/android/.gradle
+/src-capacitor/android/build
+/src-capacitor/android/app/build
+/src-capacitor/android/app/src/main/assets/public
+/src-capacitor/android/local.properties
+/src-capacitor/android/.idea
+
+# iOS
+/src-capacitor/ios/App/App/public
+/src-capacitor/ios/App/Pods
+/src-capacitor/ios/App/Frameworks
+/src-capacitor/ios/App/build
+/src-capacitor/ios/App/DerivedData
+*.xcworkspace
+!/src-capacitor/ios/App/App.xcworkspace
+
+# ==========================================
+# IDE & System Files
+# ==========================================
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
