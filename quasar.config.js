@@ -54,7 +54,7 @@ export default defineConfig((ctx) => {
           timeout: 2500,
         },
       },
-      plugins: ['Notify'],
+      plugins: ['Notify', 'Dialog', 'Loading'],
     },
 
     capacitor: {
